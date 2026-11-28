@@ -10,7 +10,7 @@ use.
 ## Commands
 NOTE: the help command is only available as a prefix command (in example server, 
 as sb! help).  
-These are the commands Sbeve offers to anyone (that you can try in the demo server):
+These are the commands Sbeve offers to anyone:
 ```
 sbeve sbeves.
 
@@ -46,6 +46,7 @@ General:
   is_staff_member     Checks whether a member is a staff member.
   joined              Says when a member joined.
   roll                Rolls dice from input in NdN format.
+  send_as_staff       Send a message, anonymized as staff
 Greetings:
   hello               Says hello
 Modmail:
@@ -63,6 +64,7 @@ These are restricted commands:
 - `send_forbborb_msg` to bot owner, and people with administrator privileges.  
 - `send_modmail_embed` to admins, bot owner, and people with administrator privileges.  
 - `change_nickname` to admins, bot owner, and people with administrator privileges.  
+- `send_as_staff` to staff members, bot owner, and people with administrator privileges.  
   
 The default behaviour of sbeve when someone without permission performs a restricted 
 command is to do nothing (as to avoid giving unprivileged people any hint that they have 
@@ -127,5 +129,6 @@ bot are\:
     - `send_forbborb_msg` to bot owner, and people with administrator privileges.  
     - `send_modmail_embed` to admins, bot owner, and people with administrator privileges.  
     - `change_nickname` to admins, bot owner, and people with administrator privileges.  
+    - `send_as_staff` to staff members, bot owner, and people with administrator privileges.  
   
 You can set overrides as so, or differently if you wish.  
