@@ -1,4 +1,5 @@
 import random
+from typing import Union
 
 import discord
 from discord.ext import commands
@@ -200,6 +201,26 @@ respectively. Summed together that is {total}.
         await bot.edit(nick=new_nickname)
         await ctx.send(f"Nickname changed to {new_nickname}", ephemeral=True)
 
+    @commands.hybrid_command()
+    @commands.guild_only()
+    @commands.check_any(
+        commands.is_owner(),
+        commands.has_role(config["staff_member_role_id"]),
+        commands.has_guild_permissions(administrator=True),
+    )
+    async def send_as_staff(
+        self,
+        ctx,
+        msg: str = commands.parameter(
+            description="The message to send"
+        ),
+        target: Union[discord.TextChannel, discord.Thread] = commands.parameter(
+            description="Where to send the message"
+        ),
+    ):
+        """Send a message, anonymized as staff"""
+        await target.send("Staff: " + msg)
+        await ctx.send("Message sent.", ephemeral=True)
 
 async def setup(bot):
     await bot.add_cog(General(bot))
