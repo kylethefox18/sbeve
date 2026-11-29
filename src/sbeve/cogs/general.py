@@ -220,7 +220,10 @@ respectively. Summed together that is {total}.
     ):
         """Send a message, anonymized as staff"""
         await target.send("Staff: " + msg)
-        await ctx.send("Message sent.", ephemeral=True)
+        if ctx.interaction:
+            await ctx.send("Message sent.", ephemeral=True)
+        else:
+            await ctx.message.add_reaction(discord.PartialEmoji(name="✅"))
 
 async def setup(bot):
     await bot.add_cog(General(bot))
