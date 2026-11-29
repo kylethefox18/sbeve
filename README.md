@@ -5,6 +5,7 @@ if you want to run every command use [this link](https://discord.gg/gcPEG6fd3B)
 For more info on a command, use the command help [command name]  
 - as a prefix: sb! help add  
 - as a slash command: /help add  
+  
 You can also use the help command with no paramaters for a list of all commands.  
   
 The way Sbeve is currently structured is _heavily_ server-dependendant. I have not yet 
