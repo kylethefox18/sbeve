@@ -1,6 +1,7 @@
 import logging
 import os
 from pathlib import Path
+from typing import List
 
 import discord
 from discord import app_commands
@@ -106,11 +107,23 @@ bot = CustomBot(
     help_command=help_command,
 )
 
+# help slash's command autocomplete
+async def command_autocomplete(
+    interaction: discord.Interaction,
+    current: str,
+    ) -> List[app_commands.Choice[str]]:
+    commands = [command.name for command in bot.commands]
+    return [
+        app_commands.Choice(name=command, value=command)
+        for command in commands if current.lower() in command.lower()
+    ]
+
 # help command as slash command
 @bot.tree.command(description="Show help for a command (or bot in general)")
 @app_commands.describe(
     command="The command to get help for"
 )
+@app_commands.autocomplete(command=command_autocomplete)
 async def help(interaction: discord.Interaction, command: str = None):
     """Show help for a command (or bot in general)"""
     ctx = await bot.get_context(interaction)
