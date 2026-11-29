@@ -218,7 +218,14 @@ respectively. Summed together that is {total}.
             description="Where to send the message"
         ),
     ):
-        """Send a message, anonymized as staff"""
+        """Send a message, anonymized as staff
+
+        Example: sb! send_as_staff test #bot-commands
+        where #bot-commands is a channel in which the bot can send messages
+
+        Notes on behaviour: sb! send_as_staff sends an ephemeral confirmation message
+        when used as a slash command, and reacts with ✅ when used as a prefix command.
+        """
         await target.send("Staff: " + msg)
         if ctx.interaction:
             await ctx.send("Message sent.", ephemeral=True)
