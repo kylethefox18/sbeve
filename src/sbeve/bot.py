@@ -1,8 +1,10 @@
 import logging
 import os
 from pathlib import Path
+from typing import List
 
 import discord
+from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -104,6 +106,33 @@ bot = CustomBot(
     intents=intents,
     help_command=help_command,
 )
+
+# help slash's command autocomplete
+async def command_autocomplete(
+    interaction: discord.Interaction,
+    current: str,
+    ) -> List[app_commands.Choice[str]]:
+    commands = [command.name for command in bot.commands]
+    return [
+        app_commands.Choice(name=command, value=command)
+        for command in commands if current.lower() in command.lower()
+    ]
+
+# help command as slash command
+@bot.tree.command(description="Show help for a command (or bot in general)")
+@app_commands.describe(
+    command="The command to get help for"
+)
+@app_commands.autocomplete(command=command_autocomplete)
+async def help(interaction: discord.Interaction, command: str = None):
+    """Show help for a command (or bot in general)"""
+    ctx = await bot.get_context(interaction)
+    await interaction.response.send_message(interaction.user.display_name +
+        f" requested help{"" if command is None else f" on {command}"}:")
+    if command is None:
+        await ctx.send_help()
+    else:
+        await ctx.send_help(command)
 
 def main():
     bot.run(BOT_TOKEN)
