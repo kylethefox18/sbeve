@@ -2,14 +2,16 @@
 You can try Sbeve out [here](https://discord.gg/RVNBBA3kfY)  
 if you want to run every command use [this link](https://discord.gg/gcPEG6fd3B)  
 ## NOTES TO REVIEWER
-Send a message in format `sb! help [command]` for more info on a command (including
-examples where applicable)  
+For more info on a command, use the command `help [command name]`  
+- as a prefix: `sb! help add`  
+- as a slash command: `/help add`  
+  
+You can also use the help command with no paramaters for a list of all commands.  
+  
 The way Sbeve is currently structured is _heavily_ server-dependendant. I have not yet 
 implemented a database that allows the bot to be simply invited to a server for full 
 use.
 ## Commands
-NOTE: the help command is only available as a prefix command (in example server, 
-as sb! help).  
 These are the commands Sbeve offers to anyone:
 ```
 sbeve sbeves.
