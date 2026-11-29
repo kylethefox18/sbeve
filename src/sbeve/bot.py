@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 import discord
+from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -104,6 +105,21 @@ bot = CustomBot(
     intents=intents,
     help_command=help_command,
 )
+
+# help command as slash command
+@bot.tree.command(description="Show help for a command (or bot in general)")
+@app_commands.describe(
+    command="The command to get help for"
+)
+async def help(interaction: discord.Interaction, command: str = None):
+    """Show help for a command (or bot in general)"""
+    ctx = await bot.get_context(interaction)
+    await interaction.response.send_message(interaction.user.display_name +
+        f" requested help{"" if command is None else f" on {command}"}:")
+    if command is None:
+        await ctx.send_help()
+    else:
+        await ctx.send_help(command)
 
 def main():
     bot.run(BOT_TOKEN)
