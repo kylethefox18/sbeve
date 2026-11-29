@@ -196,7 +196,9 @@ respectively. Summed together that is {total}.
             description="What to set the nickname to."
         ),
     ):
-        """Changes the nickname of the bot in the guild."""
+        """Changes the nickname of the bot in the guild.
+
+        Example: sb! change_nickname \"sb! | Sbeve :3\""""
         bot = ctx.guild.get_member(self.bot.user.id)
         await bot.edit(nick=new_nickname)
         await ctx.send(f"Nickname changed to {new_nickname}", ephemeral=True)
@@ -218,9 +220,19 @@ respectively. Summed together that is {total}.
             description="Where to send the message"
         ),
     ):
-        """Send a message, anonymized as staff"""
+        """Send a message, anonymized as staff
+
+        Example: sb! send_as_staff test #bot-commands
+        where #bot-commands is a channel in which the bot can send messages
+
+        Notes on behaviour: sb! send_as_staff sends an ephemeral confirmation message
+        when used as a slash command, and reacts with ✅ when used as a prefix command.
+        """
         await target.send("Staff: " + msg)
-        await ctx.send("Message sent.", ephemeral=True)
+        if ctx.interaction:
+            await ctx.send("Message sent.", ephemeral=True)
+        else:
+            await ctx.message.add_reaction(discord.PartialEmoji(name="✅"))
 
 async def setup(bot):
     await bot.add_cog(General(bot))
