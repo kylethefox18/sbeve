@@ -12,6 +12,9 @@ modmail_category_id = -1
 # the channel the bot should log tickets to
 modmail_logs_channel_id = -1
 
+# the channel the bot should log to, in general
+logs_channel_id = -1
+
 # the prefix for prefix commands
 prefix = "$"
 
