@@ -9,7 +9,6 @@ from sbeve.config import config
 
 intents = discord.Intents.default()
 
-
 class General(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -213,7 +212,7 @@ respectively. Summed together that is {total}.
     async def send_as_staff(
         self,
         ctx,
-        msg: str = commands.parameter(
+        text: str = commands.parameter(
             description="The message to send"
         ),
         target: Union[discord.TextChannel, discord.Thread] = commands.parameter(
@@ -228,11 +227,18 @@ respectively. Summed together that is {total}.
         Notes on behaviour: sb! send_as_staff sends an ephemeral confirmation message
         when used as a slash command, and reacts with ✅ when used as a prefix command.
         """
-        await target.send("Staff: " + msg)
+        logs_channel = self.bot.get_channel(
+            config["logs_channel_id"]
+        )
+        message : discord.Message = await target.send("Staff: " + text)
         if ctx.interaction:
             await ctx.send("Message sent.", ephemeral=True)
         else:
             await ctx.message.add_reaction(discord.PartialEmoji(name="✅"))
+
+        await logs_channel.send(
+            f"{ctx.author.name} (ID: {ctx.author.id}) sent \"{text}\" "
+            f"using send_as_staff.\nLink: {message.jump_url}")
 
 async def setup(bot):
     await bot.add_cog(General(bot))
