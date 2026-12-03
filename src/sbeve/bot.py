@@ -32,6 +32,7 @@ cogs_path = bot_dir / "cogs"
 class CustomBot(commands.Bot):
     # Suppress error on the User attribute being None
     user: discord.ClientUser
+    command_names: List = []
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -57,12 +58,14 @@ class CustomBot(commands.Bot):
                 # load the cog
                 await self.load_extension(f"sbeve.cogs.{os.path.splitext(filename)[0]}")
 
-            # format help text for all commands
-            for command in bot.walk_commands():
-                if command.help:
-                    command.help = command.help.format(
-                        bot_name=bot.user, prefix=config["prefix"]
-                    )
+        # format help text for all commands
+        for command in bot.walk_commands():
+            if command.help:
+                command.help = command.help.format(
+                    bot_name=bot.user, prefix=config["prefix"]
+                )
+            # build a list of top-level commands.
+            self.command_names.append(command.name)
 
         self.tree.copy_global_to(guild=GUILD)
         await self.tree.sync(guild=GUILD)
@@ -112,11 +115,10 @@ async def command_autocomplete(
     interaction: discord.Interaction,
     current: str,
     ) -> List[app_commands.Choice[str]]:
-    commands = [command.name for command in bot.commands]
     return [
         app_commands.Choice(name=command, value=command)
-        for command in commands if current.lower() in command.lower()
-    ]
+        for command in bot.command_names if current.lower() in command.lower()
+    ][:25]
 
 # help command as slash command
 @bot.tree.command(description="Show help for a command (or bot in general)")
