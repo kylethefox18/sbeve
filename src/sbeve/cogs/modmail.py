@@ -157,7 +157,7 @@ class Modmail(commands.Cog):
                 ""
             ]  # init with empty str for smth to append to
             # record messages with attachments
-            msgs_with_attachments = []
+            msgs_to_forward = []
             # record attachments info messages
             attachments_infos_all = []
 
@@ -208,7 +208,7 @@ class Modmail(commands.Cog):
 
                     if len(message.attachments) > 0:  # if msg has attachments
                         # add message to list of messages with attachments
-                        msgs_with_attachments.append(message)
+                        msgs_to_forward.append(message)
 
                         # move messages before attachment message to next
                         msgs_before_with_attachments.append("")
@@ -262,7 +262,7 @@ class Modmail(commands.Cog):
                 name=f"Modmail #{modmail_id} for {user.name}"
             )
             # forward all messages with attachments to this thread
-            for idx, msg in enumerate(msgs_with_attachments):
+            for idx, msg in enumerate(msgs_to_forward):
                 # send all messages without attachments as .md file
                 # turn the messages into a buffer
                 # header is necessary, otherwise error 418 if two attachments are sent
