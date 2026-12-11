@@ -157,7 +157,7 @@ class Modmail(commands.Cog):
                 ""
             ]  # init with empty str for smth to append to
             # record messages with attachments
-            msgs_with_attachments = []
+            msgs_to_forward = []
             # record attachments info messages
             attachments_infos_all = []
 
@@ -208,7 +208,7 @@ class Modmail(commands.Cog):
 
                     if len(message.attachments) > 0:  # if msg has attachments
                         # add message to list of messages with attachments
-                        msgs_with_attachments.append(message)
+                        msgs_to_forward.append(message)
 
                         # move messages before attachment message to next
                         msgs_before_with_attachments.append("")
@@ -243,6 +243,20 @@ class Modmail(commands.Cog):
 
                         # append the attachments info string
                         attachments_infos_all.append("\n".join(attachments_info_str))
+                    # if the message has no attachments but is a forwarded msg
+                    elif message.flags.forwarded:
+                        # add message to list of messages to forward
+                        msgs_to_forward.append(message)
+                        # move messages before attachment message to next
+                        msgs_before_with_attachments.append("")
+                        # move attachments info to next
+                        attachments_infos_all.append(None)
+
+                        # inform within file
+                        file.write(
+                            "The above message contained a forward, and has been resent"
+                            " alongside this document in the logs channel.  \n\n"
+                        )
 
                     else:  # it's a normal message
                         msgs_before_with_attachments[-1] += logged_message
@@ -261,15 +275,15 @@ class Modmail(commands.Cog):
             logs_thread = await logs_message.create_thread(
                 name=f"Modmail #{modmail_id} for {user.name}"
             )
-            # forward all messages with attachments to this thread
-            for idx, msg in enumerate(msgs_with_attachments):
-                # send all messages without attachments as .md file
+            # forward all messages to be forwarded to this thread
+            for idx, msg in enumerate(msgs_to_forward):
+                # send all messages not forwarded as .md file
                 # turn the messages into a buffer
                 # header is necessary, otherwise error 418 if two attachments are sent
                 # after each other
                 buffer_msgs_before = io.BytesIO(
                     (
-                        "Messages between attachments:  \n"
+                        "Messages between attachments/forwards:  \n"
                         + msgs_before_with_attachments[idx]
                     ).encode("utf-8")
                 )
@@ -281,11 +295,13 @@ class Modmail(commands.Cog):
                 # send the discord file
                 await logs_thread.send(file=file_msgs_before)
 
-                # forward the attachment and send its info
+                # forward the attachment/forward and send its info
                 await msg.forward(logs_thread)
                 await logs_thread.send(
-                    "The above message with attachments\n```"
-                    f"{attachments_infos_all[idx]}\n```was sent by "
+                    "The above message "
+                    f"{"with attachments\n```" f"{attachments_infos_all[idx]}\n```"
+                    if attachments_infos_all[idx] is not None else ""}"
+                    "was sent by "
                     f"{msg.author.name} at <t:{int(msg.created_at.timestamp())}> "
                     f"({msg.created_at.strftime('%a %d %b %Y %H:%M')} UTC)."
                 )
